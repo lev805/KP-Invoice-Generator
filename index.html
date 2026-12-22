@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Генератор КП и счетов — Pro</title>
+<style>
+  :root{
+    --bg:#0f1115; --bg2:#14171d; --panel:#181c24; --panel2:#1f2430; --panel3:#262c3a;
+    --border:#2c3340; --border2:#3a4354;
+    --text:#e9ecf1; --muted:#93a0b4; --muted2:#6b7789;
+    --accent:#5b8cff; --accent2:#3f6fe0; --accent-soft:#1e2a44;
+    --danger:#e25656; --danger-soft:#3a1f1f;
+    --ok:#3fbf7f; --ok-soft:#173026;
+    --warn:#e0a23f;
+    --radius:12px; --radius-sm:8px;
+    --shadow:0 8px 28px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:14px; line-height:1.45; -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--accent);color:#fff}
+
+  /* Scrollbars */
+  *::-webkit-scrollbar{width:10px;height:10px}
+  *::-webkit-scrollbar-track{background:transparent}
+  *::-webkit-scrollbar-thumb{background:#2c3340;border-radius:8px;border:2px solid var(--bg)}
+  *::-webkit-scrollbar-thumb:hover{background:#3a4354}
+
+  .app{max-width:1600px;margin:0 auto;padding:0 16px 40px}
+
+  /* Topbar */
+  header.top{
+    position:sticky; top:0; z-index:50;
+    display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+    padding:12px 16px;margin:0 -16px 16px;
+    background:rgba(15,17,21,.86); backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border);
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:.01em}
+  .brand .logo{
+    width:30px;height:30px;border-radius:8px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--accent),#7a5cff); color:#fff; font-size:16px;
+  }
+  .brand small{font-weight:500;color:var(--muted);font-size:11px;display:block;margin-top:-2px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+  button{
+    font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--panel2);
+    color:var(--text);padding:8px 14px;border-radius:var(--radius-sm);transition:.15s;
+    display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  }
+  button:hover{border-color:var(--border2);background:var(--panel3)}
+  button:active{transform:translateY(1px)}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  button.primary:hover{background:var(--accent2);border-color:var(--accent2)}
+  button.ghost{background:transparent}
+  button.ghost:hover{background:var(--panel2)}
+  button.danger{border-color:#5a2b2b;color:#ffb0b0;background:transparent}
+  button.danger:hover{background:var(--danger-soft)}
+  button.ok{border-color:#1f4a35;color:#9fe6c1;background:transparent}
+  button.ok:hover{background:var(--ok-soft)}
+  button.small{padding:5px 9px;font-size:12px;border-radius:6px}
+  button.icon{padding:6px;width:30px;height:30px;justify-content:center}
+  button:disabled{opacity:.45;cursor:not-allowed}
+
+  /* Layout */
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+  @media(max-width:1200px){.layout{grid-template-columns:1fr}}
+
+  .card{
+    background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+    padding:16px;margin-bottom:16px;
+  }
+  .card h2{
+    font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
+    margin:0 0 12px;font-weight:700;display:flex;align-items:center;gap:8px;
+  }
+  .card h2 .badge{
+    font-size:10px;background:var(--accent-soft);color:#9db8ff;padding:1px 6px;border-radius:20px;
+    letter-spacing:0;text-transform:none;font-weight:600;
+  }
+
+  .grid{display:grid;gap:10px}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:1fr 1fr 1fr}
+  .g4{grid-template-columns:1fr 1fr 1fr 1fr}
+  @media(max-width:700px){.g2,.g3,.g4{grid-template-columns:1fr}}
+
+  label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:500}
+  input,textarea,select{
+    width:100%;font:inherit;background:var(--bg2);color:var(--text);
+    border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;outline:none;
+    transition:.15s;
+  }
+  input::placeholder,textarea::placeholder{color:var(--muted2)}
+  input:hover,textarea:hover,select:hover{border-color:var(--border2)}
+  input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,140,255,.18)}
+  input.invalid,textarea.invalid,select.invalid{border-color:var(--danger);box-shadow:0 0 0 3px rgba(226,86,86,.15)}
+  textarea{resize:vertical;min-height:64px}
+  input[type=checkbox]{width:auto;accent-color:var(--accent);transform:scale(1.15);cursor:pointer}
+
+  .row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+  .hint{font-size:12px;color:var(--muted2);margin:6px 0 0}
+
+  /* Items table */
+  .items-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius-sm)}
+  table.items{width:100%;border-collapse:collapse;min-width:560px}
+  table.items th{
+    font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+    text-align:left;padding:8px 8px;border-bottom:1px solid var(--border);font-weight:700;
+    background:var(--bg2);position:sticky;top:0;
+  }
+  table.items td{padding:5px 4px;vertical-align:middle;border-bottom:1px solid var(--border)}
+  table.items tr:last-child td{border-bottom:none}
+  table.items td input{padding:6px 8px}
+  table.items .drag{cursor:grab;color:var(--muted2);padding:0 4px;user-select:none}
+  table.items .drag:active{cursor:grabbing}
+  table.items .sum{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:#c7d2e5;padding-right:8px}
+  table.items tr.dragging{opacity:.4}
+  table.items tr.drag-over td{box-shadow:inset 0 2px 0 var(--accent)}
+
+  .totals{display:grid;gap:8px;margin-top:14px;max-width:420px;margin-left:auto}
+  .totals .line{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:14px}
+  .totals .line span:first-child{color:var(--muted)}
+  .totals .line .val{font-variant-numeric:tabular-nums;font-weight:500}
+  .totals .line input{width:110px;text-align:right;padding:5px 8px}
+  .totals .line select{width:auto;padding:5px 8px}
+  .totals .line.grand{font-size:18px;font-weight:700;border-top:1px solid var(--border);padding-top:10px;margin-top:4px}
+  .totals .line.grand .val{color:#fff}
+
+  /* Preview */
+  .preview-wrap{position:sticky;top:80px}
+  .preview-toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap}
+  .preview-toolbar .zoom{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--muted)}
+  .preview-scroll{
+    background:#0b0d11;border:1px solid var(--border);border-radius:var(--radius);
+    padding:18px;overflow:auto;max-height:calc(100vh - 190px);
+  }
+  .paper{
+    background:#fff;color:#000;margin:0 auto;
+    width:210mm;min-height:297mm;padding:14mm 12mm;
+    box-shadow:0 10px 40px rgba(0,0,0,.5);
+    transform-origin:top center;
+    font-family:"Times New Roman",Times,serif;font-size:12px;
+    transition:transform .15s;
+  }
+  @media(max-width:1200px){
+    .preview-wrap{position:static}
+    .preview-scroll{max-height:70vh}
+  }
+
+  /* History */
+  .history-item{
+    border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;
+    background:var(--panel2);transition:.15s;
+  }
+  .history-item:hover{border-color:var(--border2)}
+  .history-item .name{font-weight:600;margin-bottom:3px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .history-item .name .type{
+    font-size:10px;padding:1px 6px;border-radius:20px;font-weight:700;letter-spacing:.03em;
+  }
+  .type.kp{background:var(--accent-soft);color:#9db8ff}
+  .type.sch{background:#2a2140;color:#c4a8ff}
+  .history-item .meta{font-size:12px;color:var(--muted2)}
+  .history-item .h-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+
+  /* Modal */
+  .modal-back{
+    position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);
+    display:none;place-items:center;z-index:200;padding:20px;
+  }
+  .modal-back.show{display:grid}
+  .modal{
+    background:var(--panel);border:1px solid var(--border);border-radius:14px;
+    padding:20px;max-width:420px;width:100%;box-shadow:var(--shadow);
+  }
+  .modal h3{margin:0 0 8px;font-size:16px}
+  .modal p{margin:0 0 16px;color:var(--muted);font-size:13px}
+  .modal .actions{display:flex;gap:8px;justify-content:flex-end}
+
+  /* Toast */
+  .toast{
+    position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--panel3);border:1px solid var(--border2);color:#fff;padding:10px 18px;
+    border-radius:10px;opacity:0;pointer-events:none;transition:.25s;z-index:999;
+    box-shadow:var(--shadow);font-size:13px;display:flex;align-items:center;gap:8px;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.ok{border-color:#1f4a35}
+  .toast.err{border-color:#5a2b2b}
+
+  /* Print document styles */
+  .print-doc{background:#fff;color:#000;font-family:"Times New Roman",Times,serif}
+  .pd-head{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:16px}
+  .pd-exec{font-size:11px;line-height:1.35}
+  .pd-exec .org{font-size:14px;font-weight:700}
+  .pd-title{text-align:right}
+  .pd-title .doc{font-size:18px;font-weight:700}
+  .pd-title .num{font-size:13px;margin-top:2px}
+  .pd-parties{display:flex;gap:24px;margin-bottom:14px;font-size:11px}
+  .pd-parties > div{flex:1}
+  .pd-parties .lbl{font-weight:700;margin-bottom:3px;text-transform:uppercase;font-size:10px;letter-spacing:.04em}
+  .pd-table{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:12px}
+  .pd-table th,.pd-table td{border:1px solid #000;padding:5px 6px;vertical-align:top}
+  .pd-table th{background:#eee;text-align:left;font-weight:700}
+  .pd-table td.num,.pd-table th.num{text-align:right;white-space:nowrap}
+  .pd-totals{margin-left:auto;width:60%;font-size:11px}
+  .pd-totals .r{display:flex;justify-content:space-between;border-bottom:1px solid #000;padding:4px 0}
+  .pd-totals .r.grand{font-weight:700;font-size:13px;border-bottom:2px solid #000}
+  .pd-comment{margin-top:12px;font-size:11px;white-space:pre-wrap}
+  .pd-sign{margin-top:34px;display:flex;justify-content:space-between;font-size:11px}
+  .pd-sign .line{display:inline-block;border-bottom:1px solid #000;min-width:160px;margin:0 6px}
+  .pd-empty{font-size:11px;color:#555;text-align:center;padding:12px}
+
+  /* Print */
+  @media print{
+    @page{size:A4;margin:14mm 12mm}
+    body{background:#fff !important;color:#000 !important;font-size:12px}
+    .app{max-width:none;padding:0}
+    header.top,.no-print,.toast,.modal-back{display:none !important}
+    .layout{display:block}
+    .card{border:none !important;background:#fff !important;padding:0;margin:0}
+    .preview-wrap{position:static}
+    .preview-scroll{background:none;border:none;padding:0;max-height:none;overflow:visible}
+    .paper{box-shadow:none;width:auto;min-height:auto;padding:0;transform:none !important}
+  }
+
+  /* Empty state */
+  .empty{text-align:center;color:var(--muted2);font-size:13px;padding:24px 12px}
+  .empty .ico{font-size:28px;margin-bottom:8px;opacity:.6}
+
+  /* Fieldset */
+  fieldset{border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin:0}
+  legend{font-size:11px;color:var(--muted);padding:0 6px;font-weight:500}
+</style>
+</head>
+<body>
+
+<header class="top no-print">
+  <div class="brand">
+    <div class="logo">📄</div>
+    <div>Генератор КП и счетов<small>Коммерческие предложения · Счета · PDF</small></div>
+  </div>
+  <div class="toolbar">
+    <button class="primary" id="btnPdf" title="Ctrl+S">🖨 Сформировать PDF</button>
+    <button id="btnHtml">⬇ HTML</button>
+    <button id="btnNew" title="Ctrl+N">＋ Новый</button>
+    <button class="ghost" id="btnExport" title="Экспорт базы">⇩ Экспорт</button>
+    <button class="ghost" id="btnImport" title="Импорт базы">⇧ Импорт</button>
+    <input type="file" id="importFile" accept="application/json" style="display:none">
+  </div>
+</header>
+
+<div class="app">
+  <div class="layout">
+
+    <!-- ЛЕВАЯ КОЛОНКА -->
+    <div>
+      <div class="card no-print">
+        <h2>Документ</h2>
+        <div class="grid g4">
+          <div>
+            <label>Тип</label>
+            <select id="docType">
+              <option value="КП">Коммерческое предложение</option>
+              <option value="СЧ">Счёт на оплату</option>
+            </select>
+          </div>
+          <div>
+            <label>Номер</label>
+            <input id="docNumber" placeholder="КП-001">
+          </div>
+          <div>
+            <label>Дата</label>
+            <input id="docDate" type="date">
+          </div>
+          <div>
+            <label>Срок действия</label>
+            <input id="docValid" type="date" title="Необязательно">
+          </div>
+        </div>
+      </div>
+
+      <div class="card no-print">
+        <h2>Исполнитель <span class="badge">шаблоны</span></h2>
+        <div class="grid g2">
+          <div><label>Название *</label><input id="exName" placeholder="ООО «Ромашка»"></div>
+          <div><label>ИНН</label><input id="exInn" placeholder="7700000000" inputmode="numeric"></div>
+          <div><label>Адрес</label><input id="exAddr" placeholder="г. Москва, ул. ..."></div>
+          <div><label>Телефон</label><input id="exPhone" placeholder="+7 999 000-00-00"></div>
+          <div><label>Email</label><input id="exEmail" placeholder="info@example.ru" type="email"></div>
+          <div><label>КПП / ОГРН</label><input id="exKpp" placeholder="770001001"></div>
+        </div>
+        <div class="row-actions">
+          <button class="small ok" id="saveExecTpl">💾 Сохранить шаблон</button>
+          <select id="execTplSelect" style="max-width:240px">
+            <option value="">— шаблоны исполнителя —</option>
+          </select>
+          <button class="small danger" id="delExecTpl">Удалить</button>
+        </div>
+      </div>
+
+      <div class="card no-print">
+        <h2>Клиент <span class="badge">шаблоны</span></h2>
+        <div class="grid g2">
+          <div><label>Название *</label><input id="clName" placeholder="ООО «Клиент»"></div>
+          <div><label>ИНН</label><input id="clInn" placeholder="7700000001" inputmode="numeric"></div>
+          <div><label>Адрес</label><input id="clAddr" placeholder="г. Москва, ул. ..."></div>
+          <div><label>Телефон</label><input id="clPhone" placeholder="+7 999 111-11-11"></div>
+          <div><label>Email</label><input id="clEmail" placeholder="client@example.ru" type="email"></div>
+          <div><label>Контактное лицо</label><input id="clContact" placeholder="Иванов И.И."></div>
+        </div>
+        <div class="row-actions">
+          <button class="small ok" id="saveClientTpl">💾 Сохранить клиента</button>
+          <select id="clientTplSelect" style="max-width:240px">
+            <option value="">— сохранённые клиенты —</option>
+          </select>
+          <button class="small danger" id="delClientTpl">Удалить</button>
+        </div>
+      </div>
+
+      <div class="card no-print">
+        <h2>Позиции <span class="badge" id="itemsCount">0</span></h2>
+        <div class="items-wrap">
+          <table class="items">
+            <thead>
+              <tr>
+                <th style="width:28px"></th>
+                <th style="width:40%">Наименование</th>
+                <th style="width:10%">Кол-во</th>
+                <th style="width:10%">Ед.</th>
+                <th style="width:14%">Цена</th>
+                <th style="width:16%">Сумма</th>
+                <th style="width:40px"></th>
+              </tr>
+            </thead>
+            <tbody id="itemsBody"></tbody>
+          </table>
+        </div>
+        <div class="row-actions">
+          <button id="addItem">＋ Добавить позицию</button>
+          <span class="hint">Ctrl+Enter — добавить</span>
+        </div>
+
+        <div class="totals">
+          <div class="line"><span>Сумма позиций</span><span class="val" id="subtotalView">0,00 ₽</span></div>
+          <div class="line">
+            <span>Скидка</span>
+            <span style="display:flex;gap:6px;align-items:center">
+              <input id="discount" type="number" min="0" value="0" step="0.01">
+              <select id="discountType">
+                <option value="pct">%</option>
+                <option value="sum">₽</option>
+              </select>
+            </span>
+          </div>
+          <div class="line"><span>Сумма со скидкой</span><span class="val" id="afterDiscountView">0,00 ₽</span></div>
+          <div class="line">
+            <span>НДС</span>
+            <span style="display:flex;gap:6px;align-items:center">
+              <select id="vatMode">
+                <option value="none">Без НДС</option>
+                <option value="20">НДС 20% сверху</option>
+                <option value="20in">НДС 20% в т.ч.</option>
+                <option value="10">НДС 10% сверху</option>
+                <option value="10in">НДС 10% в т.ч.</option>
+              </select>
+            </span>
+          </div>
+          <div class="line"><span id="vatLabel">НДС</span><span class="val" id="vatView">0,00 ₽</span></div>
+          <div class="line grand"><span>Итого</span><span class="val" id="grandView">0,00 ₽</span></div>
+        </div>
+
+        <div style="margin-top:12px">
+          <label>Комментарий</label>
+          <textarea id="comment" placeholder="Условия оплаты, сроки, примечания..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ПРАВАЯ КОЛОНКА -->
+    <div>
+      <div class="card no-print preview-wrap">
+        <div class="preview-toolbar">
+          <h2 style="margin:0">Предпросмотр <span class="badge">A4</span></h2>
+          <div class="zoom">
+            <button class="icon" id="zoomOut" title="Уменьшить">−</button>
+            <span id="zoomLabel">100%</span>
+            <button class="icon" id="zoomIn" title="Увеличить">＋</button>
+            <button class="icon" id="zoomReset" title="Сбросить">⟲</button>
+          </div>
+        </div>
+        <div class="preview-scroll">
+          <div class="paper" id="paper"></div>
+        </div>
+      </div>
+
+      <div class="card no-print">
+        <h2>История документов <span class="badge" id="historyCount">0</span></h2>
+        <div style="margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <input id="historySearch" placeholder="Поиск по номеру или клиенту..." style="flex:1;min-width:160px">
+          <button class="small danger" id="clearHistory">Очистить всё</button>
+        </div>
+        <div id="historyList"></div>
+        <div class="empty" id="historyEmpty">
+          <div class="ico">📚</div>
+          Пока нет сохранённых документов.<br>Нажмите «Сформировать PDF» — документ попадёт сюда.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ПЕЧАТНАЯ ОБЛАСТЬ -->
+  <div id="printArea" style="display:none"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Модальное подтверждение -->
+<div class="modal-back" id="modalBack">
+  <div class="modal">
+    <h3 id="modalTitle">Подтвердите действие</h3>
+    <p id="modalText">Вы уверены?</p>
+    <div class="actions">
+      <button id="modalCancel">Отмена</button>
+      <button class="danger" id="modalOk">Подтвердить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ УТИЛИТЫ ============ */
+const $ = id => document.getElementById(id);
+const LS = {
+  execTpl: 'cp_exec_templates_v2',
+  clientTpl: 'cp_client_templates_v2',
+  history: 'cp_history_v2',
+  counter: 'cp_counter_v2',
+  draft: 'cp_draft_v2',
+  settings: 'cp_settings_v2'
+};
+
+const fmt = n => (Number(n)||0).toLocaleString('ru-RU',{minimumFractionDigits:2, maximumFractionDigits:2}) + ' ₽';
+const fmtN = n => (Number(n)||0).toLocaleString('ru-RU',{minimumFractionDigits:2, maximumFractionDigits:2});
+const num = v => { const n = parseFloat(String(v).replace(/\s/g,'').replace(',', '.')); return isNaN(n) ? 0 : n; };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const todayISO = () => new Date().toISOString().slice(0,10);
+const uid = () => 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,8);
+
+function load(key, def){ try{ return JSON.parse(localStorage.getItem(key)) ?? def; }catch(e){ return def; } }
+function save(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){ toast('Ошибка сохранения (переполнено хранилище)', 'err'); } }
+
+let toastTimer;
+function toast(msg, type=''){
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+
+function confirmModal(title, text, onOk){
+  $('modalTitle').textContent = title;
+  $('modalText').textContent = text;
+  $('modalBack').classList.add('show');
+  const close = () => $('modalBack').classList.remove('show');
+  $('modalCancel').onclick = close;
+  $('modalOk').onclick = () => { close(); onOk(); };
+}
+
+function debounce(fn, ms=200){
+  let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a), ms); };
+}
+
+/* ============ ПОЗИЦИИ ============ */
+function addItemRow(data = {}, focus=false){
+  const tr = document.createElement('tr');
+  tr.draggable = true;
+  tr.innerHTML = `
+    <td class="drag" title="Перетащите">⋮⋮</td>
+    <td><input class="it-name" placeholder="Наименование услуги/товара" value="${esc(data.name||'')}"></td>
+    <td><input class="it-qty" type="number" min="0" step="0.01" value="${data.qty ?? 1}"></td>
+    <td><input class="it-unit" placeholder="шт" value="${esc(data.unit||'шт')}"></td>
+    <td><input class="it-price" type="number" min="0" step="0.01" value="${data.price ?? 0}"></td>
+    <td class="sum it-sum">0,00 ₽</td>
+    <td style="white-space:nowrap">
+      <button class="icon small ghost it-dup" title="Дублировать">⧉</button>
+      <button class="icon small danger it-del" title="Удалить">✕</button>
+    </td>
+  `;
+  $('itemsBody').appendChild(tr);
+  tr.querySelector('.it-del').addEventListener('click', ()=>{ tr.remove(); recalc(); });
+  tr.querySelector('.it-dup').addEventListener('click', ()=>{
+    const d = {
+      name: tr.querySelector('.it-name').value,
+      qty: tr.querySelector('.it-qty').value,
+      unit: tr.querySelector('.it-unit').value,
+      price: tr.querySelector('.it-price').value
+    };
+    const newRow = addItemRow(d);
+    newRow.querySelector('.it-name').focus();
+  });
+  tr.querySelectorAll('input').forEach(inp => inp.addEventListener('input', recalc));
+
+  // Drag & drop
+  tr.addEventListener('dragstart', e=>{
+    tr.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', '');
+  });
+  tr.addEventListener('dragend', ()=> tr.classList.remove('dragging'));
+  tr.addEventListener('dragover', e=>{
+    e.preventDefault();
+    const dragging = document.querySelector('.dragging');
+    if(!dragging || dragging === tr) return;
+    const rect = tr.getBoundingClientRect();
+    const after = e.clientY > rect.top + rect.height/2;
+    tr.classList.add('drag-over');
+    tr.parentNode.insertBefore(dragging, after ? tr.nextSibling : tr);
+  });
+  tr.addEventListener('dragleave', ()=> tr.classList.remove('drag-over'));
+  tr.addEventListener('drop', e=>{
+    e.preventDefault();
+    tr.classList.remove('drag-over');
+    recalc();
+  });
+
+  recalc();
+  if(focus) tr.querySelector('.it-name').focus();
+  return tr;
+}
+
+function getItems(){
+  return [...document.querySelectorAll('#itemsBody tr')].map(tr => ({
+    name: tr.querySelector('.it-name').value.trim(),
+    qty: num(tr.querySelector('.it-qty').value),
+    unit: tr.querySelector('.it-unit').value.trim() || 'шт',
+    price: num(tr.querySelector('.it-price').value)
+  }));
+}
+
+function calcTotals(){
+  const items = getItems().map(i => ({...i, sum: i.qty * i.price}));
+  const subtotal = items.reduce((a,i)=>a + i.sum, 0);
+  const discountRaw = Math.max(0, num($('discount').value));
+  const discountType = $('discountType').value;
+  const discountAmount = discountType === 'pct'
+    ? subtotal * Math.min(100, discountRaw) / 100
+    : Math.min(subtotal, discountRaw);
+  const afterDiscount = subtotal - discountAmount;
+
+  const vatMode = $('vatMode').value;
+  let vat = 0, grand = afterDiscount, vatLabel = 'НДС';
+  if(vatMode === '20'){ vat = afterDiscount * 0.20; grand = afterDiscount + vat; vatLabel = 'НДС 20%'; }
+  else if(vatMode === '20in'){ vat = afterDiscount * 20/120; vatLabel = 'В т.ч. НДС 20%'; }
+  else if(vatMode === '10'){ vat = afterDiscount * 0.10; grand = afterDiscount + vat; vatLabel = 'НДС 10%'; }
+  else if(vatMode === '10in'){ vat = afterDiscount * 10/110; vatLabel = 'В т.ч. НДС 10%'; }
+  else { vatLabel = 'Без НДС'; }
+
+  return { items, subtotal, discountRaw, discountType, discountAmount, afterDiscount,
+           vatMode, vat, vatLabel, grand };
+}
+
+function recalc(){
+  document.querySelectorAll('#itemsBody tr').forEach(tr=>{
+    const q = num(tr.querySelector('.it-qty').value);
+    const p = num(tr.querySelector('.it-price').value);
+    tr.querySelector('.it-sum').textContent = fmt(q*p);
+  });
+  const t = calcTotals();
+  $('subtotalView').textContent = fmt(t.subtotal);
+  $('afterDiscountView').textContent = fmt(t.afterDiscount);
+  $('vatLabel').textContent = t.vatLabel;
+  $('vatView').textContent = t.vatMode === 'none' ? '—' : fmt(t.vat);
+  $('grandView').textContent = fmt(t.grand);
+  $('itemsCount').textContent = t.items.length;
+  renderPreview();
+  saveDraft();
+}
+
+/* ============ СБОР ДАННЫХ ФОРМЫ ============ */
+function collectForm(){
+  const t = calcTotals();
+  return {
+    docType: $('docType').value,
+    docNumber: $('docNumber').value.trim(),
+    docDate: $('docDate').value,
+    docValid: $('docValid').value,
+    exec: {
+      name: $('exName').value.trim(),
+      inn: $('exInn').value.trim(),
+      addr: $('exAddr').value.trim(),
+      phone: $('exPhone').value.trim(),
+      email: $('exEmail').value.trim(),
+      kpp: $('exKpp').value.trim()
+    },
+    client: {
+      name: $('clName').value.trim(),
+      inn: $('clInn').value.trim(),
+      addr: $('clAddr').value.trim(),
+      phone: $('clPhone').value.trim(),
+      email: $('clEmail').value.trim(),
+      contact: $('clContact').value.trim()
+    },
+    items: t.items,
+    discount: t.discountRaw,
+    discountType: t.discountType,
+    vatMode: t.vatMode,
+    comment: $('comment').value.trim()
+  };
+}
+
+function fillForm(d){
+  $('docType').value = d.docType || 'КП';
+  $('docNumber').value = d.docNumber || '';
+  $('docDate').value = d.docDate || todayISO();
+  $('docValid').value = d.docValid || '';
+  const e = d.exec || {};
+  $('exName').value = e.name||''; $('exInn').value = e.inn||''; $('exAddr').value = e.addr||'';
+  $('exPhone').value = e.phone||''; $('exEmail').value = e.email||''; $('exKpp').value = e.kpp||'';
+  const c = d.client || {};
+  $('clName').value = c.name||''; $('clInn').value = c.inn||''; $('clAddr').value = c.addr||'';
+  $('clPhone').value = c.phone||''; $('clEmail').value = c.email||''; $('clContact').value = c.contact||'';
+  $('discount').value = d.discount ?? 0;
+  $('discountType').value = d.discountType || 'pct';
+  $('vatMode').value = d.vatMode || 'none';
+  $('comment').value = d.comment || '';
+  $('itemsBody').innerHTML = '';
+  (d.items && d.items.length ? d.items : [{}]).forEach(it => addItemRow(it));
+  recalc();
+}
+
+/* ============ АВТОНУМЕРАЦИЯ ============ */
+function nextNumber(type, peek=false){
+  const counters = load(LS.counter, {КП:0, СЧ:0});
+  const n = (counters[type] || 0) + 1;
+  if(!peek){
+    counters[type] = n;
+    save(LS.counter, counters);
+  }
+  return `${type}-${String(n).padStart(3,'0')}`;
+}
+
+/* ============ ПЕЧАТНЫЙ ДОКУМЕНТ ============ */
+function buildDocHtml(doc){
+  const t = (()=>{
+    const items = doc.items.map(i => ({...i, sum: i.qty*i.price}));
+    const subtotal = items.reduce((a,i)=>a+i.sum, 0);
+    const discountRaw = Math.max(0, num(doc.discount));
+    const discountAmount = doc.discountType === 'sum'
+      ? Math.min(subtotal, discountRaw)
+      : subtotal * Math.min(100, discountRaw) / 100;
+    const afterDiscount = subtotal - discountAmount;
+    const vatMode = doc.vatMode || 'none';
+    let vat = 0, grand = afterDiscount, vatLabel = 'Без НДС';
+    if(vatMode === '20'){ vat = afterDiscount*0.20; grand = afterDiscount+vat; vatLabel = 'НДС 20%'; }
+    else if(vatMode === '20in'){ vat = afterDiscount*20/120; vatLabel = 'В т.ч. НДС 20%'; }
+    else if(vatMode === '10'){ vat = afterDiscount*0.10; grand = afterDiscount+vat; vatLabel = 'НДС 10%'; }
+    else if(vatMode === '10in'){ vat = afterDiscount*10/110; vatLabel = 'В т.ч. НДС 10%'; }
+    return { items, subtotal, discountRaw, discountAmount, afterDiscount, vatMode, vat, vatLabel, grand };
+  })();
+
+  const isInvoice = doc.docType === 'СЧ';
+  const title = isInvoice ? 'Счёт на оплату' : 'Коммерческое предложение';
+  const dateStr = doc.docDate ? new Date(doc.docDate).toLocaleDateString('ru-RU') : new Date().toLocaleDateString('ru-RU');
+  const validStr = doc.docValid ? new Date(doc.docValid).toLocaleDateString('ru-RU') : '';
+
+  const itemRows = t.items.length
+    ? t.items.map((it, idx)=>`
+        <tr>
+          <td style="text-align:center">${idx+1}</td>
+          <td>${esc(it.name) || '—'}</td>
+          <td class="num">${it.qty.toLocaleString('ru-RU')}</td>
+          <td>${esc(it.unit||'шт')}</td>
+          <td class="num">${fmtN(it.price)}</td>
+          <td class="num">${fmtN(it.sum)}</td>
+        </tr>`).join('')
+    : `<tr><td colspan="6" class="pd-empty">Позиции не добавлены</td></tr>`;
+
+  const discountLine = t.discountAmount > 0
+    ? `<div class="r"><span>Скидка ${doc.discountType==='pct'?`(${t.discountRaw}%)`:'(фикс.)'}</span><span>− ${fmtN(t.discountAmount)}</span></div>`
+    : '';
+  const vatLine = t.vatMode === 'none'
+    ? `<div class="r"><span>Без НДС</span><span>—</span></div>`
+    : `<div class="r"><span>${t.vatLabel}</span><span>${fmtN(t.vat)}</span></div>`;
+
+  const validLine = validStr && !isInvoice
+    ? `<div class="num" style="margin-top:2px">Действительно до ${validStr}</div>` : '';
+
+  return `
+  <div class="print-doc">
+    <div class="pd-head">
+      <div class="pd-exec">
+        <div class="org">${esc(doc.exec.name) || 'Исполнитель'}</div>
+        ${doc.exec.inn ? `<div>ИНН: ${esc(doc.exec.inn)}${doc.exec.kpp?' · КПП: '+esc(doc.exec.kpp):''}</div>` : ''}
+        ${doc.exec.addr ? `<div>Адрес: ${esc(doc.exec.addr)}</div>` : ''}
+        ${doc.exec.phone ? `<div>Тел.: ${esc(doc.exec.phone)}</div>` : ''}
+        ${doc.exec.email ? `<div>Email: ${esc(doc.exec.email)}</div>` : ''}
+      </div>
+      <div class="pd-title">
+        <div class="doc">${title}</div>
+        <div class="num">№ ${esc(doc.docNumber) || '—'}</div>
+        <div class="num">от ${dateStr}</div>
+        ${validLine}
+      </div>
+    </div>
+
+    <div class="pd-parties">
+      <div>
+        <div class="lbl">Исполнитель</div>
+        <div>${esc(doc.exec.name) || '—'}</div>
+        ${doc.exec.inn ? `<div>ИНН: ${esc(doc.exec.inn)}</div>` : ''}
+      </div>
+      <div>
+        <div class="lbl">Клиент</div>
+        <div>${esc(doc.client.name) || '—'}</div>
+        ${doc.client.inn ? `<div>ИНН: ${esc(doc.client.inn)}</div>` : ''}
+        ${doc.client.addr ? `<div>${esc(doc.client.addr)}</div>` : ''}
+        ${doc.client.phone ? `<div>Тел.: ${esc(doc.client.phone)}</div>` : ''}
+        ${doc.client.contact ? `<div>Контакт: ${esc(doc.client.contact)}</div>` : ''}
+      </div>
+    </div>
+
+    <table class="pd-table">
+      <thead>
+        <tr>
+          <th style="width:5%;text-align:center">№</th>
+          <th>Наименование</th>
+          <th class="num" style="width:9%">Кол-во</th>
+          <th style="width:7%">Ед.</th>
+          <th class="num" style="width:14%">Цена</th>
+          <th class="num" style="width:16%">Сумма</th>
+        </tr>
+      </thead>
+      <tbody>${itemRows}</tbody>
+    </table>
+
+    <div class="pd-totals">
+      <div class="r"><span>Сумма позиций</span><span>${fmtN(t.subtotal)}</span></div>
+      ${discountLine}
+      <div class="r"><span>Сумма со скидкой</span><span>${fmtN(t.afterDiscount)}</span></div>
+      ${vatLine}
+      <div class="r grand"><span>ИТОГО</span><span>${fmtN(t.grand)}</span></div>
+    </div>
+
+    ${doc.comment ? `<div class="pd-comment"><b>Комментарий:</b>\n${esc(doc.comment)}</div>` : ''}
+
+    <div class="pd-sign">
+      <div>Исполнитель: <span class="line"></span> / ${esc(doc.exec.name) || '________________'} /</div>
+      <div>М.П.</div>
+    </div>
+  </div>`;
+}
+
+/* ============ ПРЕДПРОСМОТР ============ */
+let zoom = 1;
+function renderPreview(){
+  $('paper').innerHTML = buildDocHtml(collectForm());
+  applyZoom();
+}
+function applyZoom(){
+  const paper = $('paper');
+  const container = paper.parentElement;
+  const available = container.clientWidth - 36;
+  const paperWidth = paper.scrollWidth || paper.offsetWidth;
+  const fit = Math.min(1, available / paperWidth);
+  const scale = fit * zoom;
+  paper.style.transform = `scale(${scale})`;
+  paper.style.marginBottom = (paper.scrollHeight * (scale - 1)) + 'px';
+  $('zoomLabel').textContent = Math.round(zoom * 100) + '%';
+}
+
+/* ============ ИСТОРИЯ ============ */
+function addToHistory(doc){
+  const hist = load(LS.history, []);
+  const record = {
+    id: uid(),
+    savedAt: new Date().toISOString(),
+    data: doc
+  };
+  hist.unshift(record);
+  if(hist.length > 500) hist.length = 500;
+  save(LS.history, hist);
+  renderHistory();
+  return record;
+}
+
+function renderHistory(){
+  const hist = load(LS.history, []);
+  const q = $('historySearch').value.trim().toLowerCase();
+  const filtered = q
+    ? hist.filter(r => {
+        const d = r.data;
+        return (d.docNumber||'').toLowerCase().includes(q)
+          || (d.client?.name||'').toLowerCase().includes(q)
+          || (d.exec?.name||'').toLowerCase().includes(q);
+      })
+    : hist;
+
+  $('historyCount').textContent = hist.length;
+  const list = $('historyList');
+  list.innerHTML = '';
+  $('historyEmpty').style.display = filtered.length ? 'none' : 'block';
+
+  filtered.forEach(rec=>{
+    const d = rec.data;
+    const date = new Date(rec.savedAt).toLocaleString('ru-RU', {day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});
+    const totals = (()=>{
+      const items = d.items || [];
+      const subtotal = items.reduce((a,i)=>a + i.qty*i.price, 0);
+      const disc = d.discountType === 'sum'
+        ? Math.min(subtotal, num(d.discount))
+        : subtotal * Math.min(100, num(d.discount)) / 100;
+      const after = subtotal - disc;
+      const vatMode = d.vatMode || 'none';
+      const isIncl = vatMode.endsWith('in');
+      return isIncl ? after : after * (1 + (vatMode==='20'?0.2:vatMode==='10'?0.1:0));
+    })();
+    const isInv = d.docType === 'СЧ';
+    const el = document.createElement('div');
+    el.className = 'history-item';
+    el.innerHTML = `
+      <div class="name">
+        <span>${esc(d.docNumber) || '—'} · ${esc(d.client?.name) || 'без клиента'}</span>
+        <span class="type ${isInv?'sch':'kp'}">${isInv?'СЧЁТ':'КП'}</span>
+      </div>
+      <div class="meta">${date} · позиций: ${(d.items||[]).length} · ${fmt(totals)}</div>
+      <div class="h-actions">
+        <button class="small" data-act="open">Открыть</button>
+        <button class="small" data-act="dup">Дублировать</button>
+        <button class="small" data-act="pdf">PDF</button>
+        <button class="small" data-act="html">HTML</button>
+        <button class="small danger" data-act="del">Удалить</button>
+      </div>`;
+    el.querySelectorAll('button').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        const act = b.dataset.act;
+        if(act==='open'){ fillForm(d); toast('Документ загружен', 'ok'); window.scrollTo({top:0,behavior:'smooth'}); }
+        if(act==='dup'){
+          const copy = JSON.parse(JSON.stringify(d));
+          copy.docNumber = nextNumber(copy.docType);
+          copy.docDate = todayISO();
+          copy.docValid = '';
+          fillForm(copy);
+          toast('Дубликат создан: ' + copy.docNumber, 'ok');
+        }
+        if(act==='pdf'){
+          fillForm(d);
+          setTimeout(()=>{ renderPrint(); addToHistory(collectForm()); window.print(); }, 100);
+        }
+        if(act==='html'){ downloadHtml(d); }
+        if(act==='del'){
+          confirmModal('Удалить документ?', `«${d.docNumber||'без номера'}» будет удалён из истории.`, ()=>{
+            const h = load(LS.history, []).filter(x=>x.id!==rec.id);
+            save(LS.history, h);
+            renderHistory();
+            toast('Документ удалён');
+          });
+        }
+      });
+    });
+    list.appendChild(el);
+  });
+}
+
+$('historySearch').addEventListener('input', debounce(renderHistory, 150));
+$('clearHistory').addEventListener('click', ()=>{
+  const hist = load(LS.history, []);
+  if(!hist.length){ toast('История пуста'); return; }
+  confirmModal('Очистить историю?', `Будет удалено ${hist.length} документов. Это действие необратимо.`, ()=>{
+    save(LS.history, []);
+    renderHistory();
+    toast('История очищена');
+  });
+});
+
+/* ============ ШАБЛОНЫ ============ */
+function renderExecTemplates(){
+  const tpls = load(LS.execTpl, []);
+  const sel = $('execTplSelect');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— шаблоны исполнителя —</option>' +
+    tpls.map((t,i)=>`<option value="${i}">${esc(t.name||'Без названия')}</option>`).join('');
+  if(cur && tpls[cur]) sel.value = cur;
+}
+function renderClientTemplates(){
+  const tpls = load(LS.clientTpl, []);
+  const sel = $('clientTplSelect');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— сохранённые клиенты —</option>' +
+    tpls.map((t,i)=>`<option value="${i}">${esc(t.name||'Без названия')}</option>`).join('');
+  if(cur && tpls[cur]) sel.value = cur;
+}
+
+/* ============ РЕНДЕР ПЕЧАТИ / HTML / PDF ============ */
+function renderPrint(doc){
+  const d = doc || collectForm();
+  $('printArea').innerHTML = buildDocHtml(d);
+}
+
+function downloadHtml(doc){
+  const d = doc || collectForm();
+  const inner = buildDocHtml(d);
+  const style = `
+    body{margin:0;padding:14mm 12mm;background:#fff;color:#000;font-family:"Times New Roman",Times,serif;font-size:12px}
+    .print-doc{max-width:186mm;margin:0 auto}
+    .pd-head{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:16px}
+    .pd-exec{font-size:11px;line-height:1.35}
+    .pd-exec .org{font-size:14px;font-weight:700}
+    .pd-title{text-align:right}
+    .pd-title .doc{font-size:18px;font-weight:700}
+    .pd-title .num{font-size:13px;margin-top:2px}
+    .pd-parties{display:flex;gap:24px;margin-bottom:14px;font-size:11px}
+    .pd-parties > div{flex:1}
+    .pd-parties .lbl{font-weight:700;margin-bottom:3px;text-transform:uppercase;font-size:10px;letter-spacing:.04em}
+    .pd-table{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:12px}
+    .pd-table th,.pd-table td{border:1px solid #000;padding:5px 6px;vertical-align:top}
+    .pd-table th{background:#eee;text-align:left;font-weight:700}
+    .pd-table td.num,.pd-table th.num{text-align:right;white-space:nowrap}
+    .pd-totals{margin-left:auto;width:60%;font-size:11px}
+    .pd-totals .r{display:flex;justify-content:space-between;border-bottom:1px solid #000;padding:4px 0}
+    .pd-totals .r.grand{font-weight:700;font-size:13px;border-bottom:2px solid #000}
+    .pd-comment{margin-top:12px;font-size:11px;white-space:pre-wrap}
+    .pd-sign{margin-top:34px;display:flex;justify-content:space-between;font-size:11px}
+    .pd-sign .line{display:inline-block;border-bottom:1px solid #000;min-width:160px;margin:0 6px}
+    .pd-empty{font-size:11px;color:#555;text-align:center;padding:12px}
+    @media print{@page{size:A4;margin:14mm 12mm}}
+  `;
+  const full = `<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8">
+<title>${esc(d.docType==='СЧ'?'Счёт':'КП')} ${esc(d.docNumber)}</title>
+<style>${style}</style></head>
+<body>${inner}</body></html>`;
+  const blob = new Blob([full], {type:'text/html;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${d.docType}-${d.docNumber||'doc'}.html`;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ============ ВАЛИДАЦИЯ ============ */
+function clearInvalid(){
+  document.querySelectorAll('.invalid').forEach(el=>el.classList.remove('invalid'));
+}
+function markInvalid(id){
+  const el = $(id);
+  if(el){ el.classList.add('invalid'); el.focus(); }
+}
+function validate(doc){
+  clearInvalid();
+  if(!doc.exec.name){ markInvalid('exName'); toast('Укажите название исполнителя', 'err'); return false; }
+  if(!doc.client.name){ markInvalid('clName'); toast('Укажите название клиента', 'err'); return false; }
+  const hasItems = doc.items.some(i => i.name || i.qty || i.price);
+  if(!hasItems){ toast('Добавьте хотя бы одну позицию', 'err'); return false; }
+  return true;
+}
+
+/* ============ ОБРАБОТЧИКИ ============ */
+function prepareDoc(){
+  if(!$('docNumber').value.trim()){
+    $('docNumber').value = nextNumber($('docType').value);
+  }
+  const doc = collectForm();
+  if(!validate(doc)) return null;
+  return doc;
+}
+
+$('btnPdf').addEventListener('click', ()=>{
+  const doc = prepareDoc();
+  if(!doc) return;
+  renderPrint(doc);
+  addToHistory(doc);
+  save(LS.draft, doc);
+  toast('Сохранено в историю. Открывается печать…', 'ok');
+  setTimeout(()=>window.print(), 150);
+});
+
+$('btnHtml').addEventListener('click', ()=>{
+  const doc = prepareDoc();
+  if(!doc) return;
+  downloadHtml(doc);
+  addToHistory(doc);
+  toast('HTML-файл скачан', 'ok');
+});
+
+$('btnNew').addEventListener('click', ()=>{
+  const type = $('docType').value;
+  $('docNumber').value = nextNumber(type);
+  $('docDate').value = todayISO();
+  $('docValid').value = '';
+  $('itemsBody').innerHTML = '';
+  addItemRow({qty:1, unit:'шт', price:0});
+  $('discount').value = 0;
+  $('discountType').value = 'pct';
+  $('vatMode').value = 'none';
+  $('comment').value = '';
+  clearInvalid();
+  recalc();
+  toast('Новый документ: ' + $('docNumber').value, 'ok');
+});
+
+$('addItem').addEventListener('click', ()=> addItemRow({qty:1, unit:'шт', price:0}, true));
+$('discount').addEventListener('input', recalc);
+$('discountType').addEventListener('change', recalc);
+$('vatMode').addEventListener('change', recalc);
+$('docType').addEventListener('change', ()=>{
+  if(!$('docNumber').value.trim() || /^КП-|^СЧ-/.test($('docNumber').value)){
+    $('docNumber').value = nextNumber($('docType').value);
+  }
+});
+
+/* Шаблоны исполнителя */
+$('saveExecTpl').addEventListener('click', ()=>{
+  const tpl = {
+    name: $('exName').value.trim(),
+    inn: $('exInn').value.trim(),
+    addr: $('exAddr').value.trim(),
+    phone: $('exPhone').value.trim(),
+    email: $('exEmail').value.trim(),
+    kpp: $('exKpp').value.trim()
+  };
+  if(!tpl.name){ markInvalid('exName'); toast('Введите название исполнителя', 'err'); return; }
+  const tpls = load(LS.execTpl, []);
+  const idx = tpls.findIndex(t=>t.name===tpl.name);
+  if(idx>=0) tpls[idx] = tpl; else tpls.push(tpl);
+  save(LS.execTpl, tpls);
+  renderExecTemplates();
+  toast('Шаблон исполнителя сохранён', 'ok');
+});
+$('execTplSelect').addEventListener('change', ()=>{
+  const i = $('execTplSelect').value;
+  if(i==='') return;
+  const t = load(LS.execTpl, [])[i];
+  if(t){
+    $('exName').value=t.name||''; $('exInn').value=t.inn||''; $('exAddr').value=t.addr||'';
+    $('exPhone').value=t.phone||''; $('exEmail').value=t.email||''; $('exKpp').value=t.kpp||'';
+    recalc(); toast('Шаблон загружен', 'ok');
+  }
+});
+$('delExecTpl').addEventListener('click', ()=>{
+  const i = $('execTplSelect').value;
+  if(i===''){ toast('Выберите шаблон', 'err'); return; }
+  const tpls = load(LS.execTpl, []);
+  confirmModal('Удалить шаблон?', `Шаблон «${tpls[i]?.name||''}» будет удалён.`, ()=>{
+    tpls.splice(Number(i),1);
+    save(LS.execTpl, tpls);
+    renderExecTemplates();
+    toast('Шаблон удалён');
+  });
+});
+
+/* Шаблоны клиента */
+$('saveClientTpl').addEventListener('click', ()=>{
+  const tpl = {
+    name: $('clName').value.trim(),
+    inn: $('clInn').value.trim(),
+    addr: $('clAddr').value.trim(),
+    phone: $('clPhone').value.trim(),
+    email: $('clEmail').value.trim(),
+    contact: $('clContact').value.trim()
+  };
+  if(!tpl.name){ markInvalid('clName'); toast('Введите название клиента', 'err'); return; }
+  const tpls = load(LS.clientTpl, []);
+  const idx = tpls.findIndex(t=>t.name===tpl.name);
+  if(idx>=0) tpls[idx] = tpl; else tpls.push(tpl);
+  save(LS.clientTpl, tpls);
+  renderClientTemplates();
+  toast('Клиент сохранён', 'ok');
+});
+$('clientTplSelect').addEventListener('change', ()=>{
+  const i = $('clientTplSelect').value;
+  if(i==='') return;
+  const t = load(LS.clientTpl, [])[i];
+  if(t){
+    $('clName').value=t.name||''; $('clInn').value=t.inn||''; $('clAddr').value=t.addr||'';
+    $('clPhone').value=t.phone||''; $('clEmail').value=t.email||''; $('clContact').value=t.contact||'';
+    recalc(); toast('Клиент загружен', 'ok');
+  }
+});
+$('delClientTpl').addEventListener('click', ()=>{
+  const i = $('clientTplSelect').value;
+  if(i===''){ toast('Выберите клиента', 'err'); return; }
+  const tpls = load(LS.clientTpl, []);
+  confirmModal('Удалить клиента?', `Клиент «${tpls[i]?.name||''}» будет удалён.`, ()=>{
+    tpls.splice(Number(i),1);
+    save(LS.clientTpl, tpls);
+    renderClientTemplates();
+    toast('Клиент удалён');
+  });
+});
+
+/* Экспорт / Импорт */
+$('btnExport').addEventListener('click', ()=>{
+  const data = {
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    execTpl: load(LS.execTpl, []),
+    clientTpl: load(LS.clientTpl, []),
+    history: load(LS.history, []),
+    counter: load(LS.counter, {КП:0,СЧ:0})
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `cp-backup-${todayISO()}.json`;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  toast('База экспортирована', 'ok');
+});
+
+$('btnImport').addEventListener('click', ()=> $('importFile').click());
+$('importFile').addEventListener('change', e=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try{
+      const data = JSON.parse(ev.target.result);
+      if(data.execTpl) save(LS.execTpl, data.execTpl);
+      if(data.clientTpl) save(LS.clientTpl, data.clientTpl);
+      if(data.history) save(LS.history, data.history);
+      if(data.counter) save(LS.counter, data.counter);
+      renderExecTemplates(); renderClientTemplates(); renderHistory();
+      toast('База импортирована', 'ok');
+    }catch(err){ toast('Неверный файл', 'err'); }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+});
+
+/* Зум предпросмотра */
+$('zoomIn').addEventListener('click', ()=>{ zoom = Math.min(2, zoom + 0.1); applyZoom(); });
+$('zoomOut').addEventListener('click', ()=>{ zoom = Math.max(0.4, zoom - 0.1); applyZoom(); });
+$('zoomReset').addEventListener('click', ()=>{ zoom = 1; applyZoom(); });
+window.addEventListener('resize', debounce(applyZoom, 150));
+
+/* Горячие клавиши */
+document.addEventListener('keydown', e=>{
+  const ctrl = e.ctrlKey || e.metaKey;
+  if(ctrl && e.key === 's'){ e.preventDefault(); $('btnPdf').click(); }
+  if(ctrl && e.key === 'Enter'){ e.preventDefault(); addItemRow({qty:1, unit:'шт', price:0}, true); }
+});
+
+/* Автосохранение черновика */
+const saveDraft = debounce(()=>{
+  try{ save(LS.draft, collectForm()); }catch(e){}
+}, 400);
+
+/* ============ ИНИЦИАЛИЗАЦИЯ ============ */
+(function init(){
+  $('docDate').value = todayISO();
+  $('docNumber').value = nextNumber('КП');
+  addItemRow({qty:1, unit:'шт', price:0});
+  renderExecTemplates();
+  renderClientTemplates();
+  renderHistory();
+
+  const draft = load(LS.draft, null);
+  if(draft && (draft.exec?.name || draft.client?.name || (draft.items && draft.items.some(i=>i.name)))){
+    fillForm(draft);
+    toast('Восстановлен черновик', 'ok');
+  } else {
+    recalc();
+  }
+
+  // Принудительный рендер предпросмотра после загрузки стилей
+  requestAnimationFrame(()=>{ renderPreview(); });
+})();
+</script>
+</body>
+</html>
